@@ -1,0 +1,6 @@
+@Artificial_without_AI_HostAddress = http://localhost:5294
+
+GET {{Artificial_without_AI_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
