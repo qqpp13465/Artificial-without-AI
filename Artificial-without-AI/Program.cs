@@ -1,5 +1,6 @@
 using Artificial_without_AI.Helper;
 using Artificial_without_AI.Interfaces;
+using Artificial_without_AI.Middleware;
 using Artificial_without_AI.Models;
 using Artificial_without_AI.Service;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -44,7 +45,7 @@ builder.Services.AddCors(options =>
     options.AddPolicy("AllowFrontend",
         policy =>
         {
-            policy.WithOrigins("https://localhost:5173")  // Vue 前端地址
+            policy.WithOrigins("http://localhost:5173")  // Vue 前端地址
                   .AllowAnyMethod()
                   .AllowAnyHeader()
                   .AllowCredentials();
@@ -72,6 +73,7 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
+app.UseMiddleware<ExceptionMiddleware>();
 app.UseRouting();
 app.UseCors("AllowFrontend");
 

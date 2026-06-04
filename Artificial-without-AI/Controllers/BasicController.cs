@@ -22,9 +22,6 @@ namespace Artificial_without_AI.Controllers
             _logger = logger;
             _logService = logService;
         }
-        //未实现功能：
-        //1.角色管理：管理员可以分配用户角色（如管理员、普通用户），不同角色拥有不同权限
-
         //查询个人信息
         [HttpGet("me")]
         public async Task<IActionResult> GetCurrentUser()

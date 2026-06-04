@@ -21,20 +21,25 @@ namespace Artificial_without_AI.Controllers
             _logService = logService;
         }
 
-        //管理员查询所有用户
+        //管理员查询所有用户（分页）
         [HttpGet("all-users")]
-        public async Task<IActionResult> GetAllUsers()
+        public async Task<IActionResult> GetAllUsers([FromQuery] int page = 1, [FromQuery] int pageSize = 20)
         {
-            var users = await _db.Users.Select(u => new User
-            {
-                Id = u.Id,
-                Username = u.Username,
-                Email = u.Email,
-                Phone = u.Phone,
-                AvatarUrl = u.AvatarUrl
-            }).ToListAsync();
-            _logger.LogInformation("管理员成功查询所有用户");
-            return Ok(users);
+            var total = await _db.Users.CountAsync();
+            var users = await _db.Users
+                .OrderByDescending(u => u.Id)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .Select(u => new User
+                {
+                    Id = u.Id,
+                    Username = u.Username,
+                    Email = u.Email,
+                    Phone = u.Phone,
+                    AvatarUrl = u.AvatarUrl
+                }).ToListAsync();
+            _logger.LogInformation("管理员查询了所有用户，共 {Count} 条", total);
+            return Ok(new { Total = total, Page = page, PageSize = pageSize, Data = users });
         }
 
         //管理员禁用/启用用户

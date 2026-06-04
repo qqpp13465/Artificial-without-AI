@@ -86,6 +86,7 @@ namespace Artificial_without_AI.Controllers
             var user = await _db.Users.FirstOrDefaultAsync(u => u.Username == dto.Username);
             if (user != null && BCrypt.Net.BCrypt.Verify(dto.Password, user.Password))
             {
+                if (user.IsDisabled) return BadRequest("账号已被禁用，请联系管理员");
                 var token = _jwtHelper.GenerateToken(user);
                 _logger.LogInformation("用户 {Username} 登录成功", dto.Username);
                 await _logService.AddLogAsync("Login", $"用户名登录: {dto.Username}", user.Id, user.Username);
@@ -105,6 +106,7 @@ namespace Artificial_without_AI.Controllers
             if (!await _userService.IsCaptchaValidAsync(dto.Captcha)) return BadRequest("验证码错误");
 
             var user = await _db.Users.FirstOrDefaultAsync(u => u.Email == dto.Email);
+            if (user.IsDisabled) return BadRequest("账号已被禁用，请联系管理员");
             var token = _jwtHelper.GenerateToken(user);
             _logger.LogInformation("用户 {Email} 登录成功", dto.Email);
             await _logService.AddLogAsync("Login", $"邮箱登录: {dto.Email}", user.Id, user.Username);
@@ -123,6 +125,7 @@ namespace Artificial_without_AI.Controllers
             if (!await _userService.IsCaptchaValidAsync(dto.Captcha)) return BadRequest("验证码错误");
 
             var user = await _db.Users.FirstOrDefaultAsync(u => u.Phone == dto.Phone);
+            if (user.IsDisabled) return BadRequest("账号已被禁用，请联系管理员");
             var token = _jwtHelper.GenerateToken(user);
             _logger.LogInformation("用户 {Phone} 登录成功", dto.Phone);
             await _logService.AddLogAsync("Login", $"手机号登录: {dto.Phone}", user.Id, user.Username);
